@@ -1,43 +1,55 @@
 package de.ambertation.wunderlib.configs;
 
-
+import com.google.gson.*;
 import de.ambertation.wunderlib.WunderLib;
 import de.ambertation.wunderlib.utils.Version;
-
-import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
-
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-
-import com.google.gson.*;
-
 import java.util.*;
 import java.util.function.Supplier;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public abstract class AbstractConfig<C extends AbstractConfig<C>> {
+
     public static final String MODIFY_VERSION = "modify_version";
     public static final String CREATE_VERSION = "create_version";
-    static final Gson JSON_BUILDER = new GsonBuilder().setPrettyPrinting()
-                                                      .create();
+    static final Gson JSON_BUILDER = new GsonBuilder()
+        .setPrettyPrinting()
+        .create();
     public final String category;
-    public final ResourceLocation location;
+    public final Identifier location;
     private final List<C.Value<?, ?>> knownValues = new LinkedList<>();
     private JsonObject root;
     private boolean modified;
     private final Version.ModVersionProvider versionProvider;
 
-    public AbstractConfig(Version.ModVersionProvider versionProvider, String category) {
+    public AbstractConfig(
+        Version.ModVersionProvider versionProvider,
+        String category
+    ) {
         this(versionProvider, versionProvider.getNamespace(), category);
     }
 
-    public AbstractConfig(Version.ModVersionProvider versionProvider, String namespace, String category) {
-        this(versionProvider, versionProvider.mk(category), namespace + "." + category);
+    public AbstractConfig(
+        Version.ModVersionProvider versionProvider,
+        String namespace,
+        String category
+    ) {
+        this(
+            versionProvider,
+            versionProvider.mk(category),
+            namespace + "." + category
+        );
     }
 
-    protected AbstractConfig(Version.ModVersionProvider versionProvider, ResourceLocation location, String category) {
+    protected AbstractConfig(
+        Version.ModVersionProvider versionProvider,
+        Identifier location,
+        String category
+    ) {
         this.category = category;
         this.versionProvider = versionProvider;
         this.location = location;
@@ -116,7 +128,9 @@ public abstract class AbstractConfig<C extends AbstractConfig<C>> {
     }
 
     protected abstract @Nullable JsonObject loadRootElement();
+
     protected abstract boolean saveRootElement(String root);
+
     protected abstract boolean isReadOnly();
 
     public void loadFromDisc() {
@@ -124,7 +138,10 @@ public abstract class AbstractConfig<C extends AbstractConfig<C>> {
         modified = false;
         if (this.root == null) {
             this.root = new JsonObject();
-            this.root.add(CREATE_VERSION, new JsonPrimitive(versionProvider.getModVersion().toString()));
+            this.root.add(
+                CREATE_VERSION,
+                new JsonPrimitive(versionProvider.getModVersion().toString())
+            );
         }
     }
 
@@ -140,13 +157,20 @@ public abstract class AbstractConfig<C extends AbstractConfig<C>> {
             return;
         }
 
-        this.root.add(MODIFY_VERSION, new JsonPrimitive(versionProvider.getModVersion().toString()));
+        this.root.add(
+            MODIFY_VERSION,
+            new JsonPrimitive(versionProvider.getModVersion().toString())
+        );
         try {
             if (this.saveRootElement(JSON_BUILDER.toJson(root))) {
                 modified = false;
             }
         } catch (Exception ex) {
-            WunderLib.LOGGER.error("Unable to save Config '{}'.", location.toString(), ex);
+            WunderLib.LOGGER.error(
+                "Unable to save Config '{}'.",
+                location.toString(),
+                ex
+            );
         }
     }
 
@@ -203,7 +227,9 @@ public abstract class AbstractConfig<C extends AbstractConfig<C>> {
      * @return All visible Values in the given group
      */
     @Environment(EnvType.CLIENT)
-    public List<AbstractConfig<?>.Value<?, ?>> getAllVisibleValues(Group group) {
+    public List<AbstractConfig<?>.Value<?, ?>> getAllVisibleValues(
+        Group group
+    ) {
         List<AbstractConfig<?>.Value<?, ?>> values = new ArrayList<>();
         for (AbstractConfig<?>.Value<?, ?> v : knownValues) {
             if (!v.hiddenInUI && v.group == group) {
@@ -223,8 +249,8 @@ public abstract class AbstractConfig<C extends AbstractConfig<C>> {
      */
     @Environment(EnvType.CLIENT)
     public static List<AbstractConfig<?>.Value<?, ?>> getAllVisibleValues(
-            Group group,
-            List<AbstractConfig<?>> configFiles
+        Group group,
+        List<AbstractConfig<?>> configFiles
     ) {
         final List<AbstractConfig<?>.Value<?, ?>> values = new ArrayList<>();
         for (AbstractConfig<?> c : configFiles) {
@@ -237,7 +263,6 @@ public abstract class AbstractConfig<C extends AbstractConfig<C>> {
         values.sort(Comparator.comparingInt(o -> o.order));
         return values;
     }
-
 
     /**
      * Returns all groups that are used in this config file. The groups are sorted by their order.
@@ -263,7 +288,9 @@ public abstract class AbstractConfig<C extends AbstractConfig<C>> {
      * @return All stored groups
      */
     @Environment(EnvType.CLIENT)
-    public static List<Group> getAllGroups(List<AbstractConfig<?>> configFiles) {
+    public static List<Group> getAllGroups(
+        List<AbstractConfig<?>> configFiles
+    ) {
         List<Group> groups = new ArrayList<>();
         for (AbstractConfig<?> c : configFiles) {
             for (AbstractConfig<?>.Value<?, ?> v : c.knownValues) {
@@ -300,21 +327,31 @@ public abstract class AbstractConfig<C extends AbstractConfig<C>> {
     public record ConfigToken<T>(String path, String key, T defaultValue) {
         @Override
         public String toString() {
-            return "ConfigToken{" +
-                    "path='" + path + '\'' +
-                    ", key='" + key + '\'' +
-                    ", defaultValue=" + defaultValue +
-                    '}';
+            return (
+                "ConfigToken{" +
+                "path='" +
+                path +
+                '\'' +
+                ", key='" +
+                key +
+                '\'' +
+                ", defaultValue=" +
+                defaultValue +
+                '}'
+            );
         }
     }
 
-    public record Group(@NotNull String modID, @NotNull String title, int order) {
+    public record Group(
+        @NotNull String modID,
+        @NotNull String title,
+        int order
+    ) {
         @Override
         public String toString() {
-            return "Group{" +
-                    "title='" + title + '\'' +
-                    ", order=" + order +
-                    '}';
+            return (
+                "Group{" + "title='" + title + '\'' + ", order=" + order + '}'
+            );
         }
 
         @Override
@@ -332,32 +369,49 @@ public abstract class AbstractConfig<C extends AbstractConfig<C>> {
     }
 
     public abstract class Value<T, R extends Value<T, R>> {
-        public interface AfterChange<C extends AbstractConfig<C>, T, R extends AbstractConfig<C>.Value<T, R>> {
+
+        public interface AfterChange<
+            C extends AbstractConfig<C>,
+            T,
+            R extends AbstractConfig<C>.Value<T, R>
+        > {
             void changed(R value);
         }
 
         @NotNull
         public final ConfigToken<T> token;
+
         @Nullable
         protected Supplier<Boolean> isValidSupplier;
+
         private boolean hiddenInUI = false;
+
         @Nullable
         private BooleanValue enabledInUI = null;
+
         private boolean deprecated = false;
+
         @Nullable
         private Group group;
+
         private int order;
+
         @Nullable
         private C parentFile;
+
         @Nullable
         private List<AfterChange<C, T, R>> afterChangeNotifications;
-
 
         public Value(String path, String key, T defaultValue) {
             this(new ConfigToken(path, key, defaultValue), false);
         }
 
-        public Value(String path, String key, T defaultValue, boolean isDeprecated) {
+        public Value(
+            String path,
+            String key,
+            T defaultValue,
+            boolean isDeprecated
+        ) {
             this(new ConfigToken(path, key, defaultValue), isDeprecated);
         }
 
@@ -468,8 +522,13 @@ public abstract class AbstractConfig<C extends AbstractConfig<C>> {
         protected abstract T parseString(@NotNull String value);
 
         public void set(T value) {
-            if (deprecated) throw new IllegalStateException("'" + token.path() + "." +
-                    token.key + "' is deprecated and can no-longer be used");
+            if (deprecated) throw new IllegalStateException(
+                "'" +
+                    token.path() +
+                    "." +
+                    token.key +
+                    "' is deprecated and can no-longer be used"
+            );
             setValue(token, convert(value));
 
             if (afterChangeNotifications != null) {
@@ -485,16 +544,24 @@ public abstract class AbstractConfig<C extends AbstractConfig<C>> {
 
         @Override
         public String toString() {
-            return this.getClass().getSimpleName() + "{" +
-                    "token=" + token +
-                    ", value='" + get() + '\'' +
-                    '}';
+            return (
+                this.getClass().getSimpleName() +
+                "{" +
+                "token=" +
+                token +
+                ", value='" +
+                get() +
+                '\'' +
+                '}'
+            );
         }
 
         @Override
         public boolean equals(Object o) {
             if (this == o) return true;
-            if (!(o instanceof AbstractConfig<?>.Value<?, ?> value)) return false;
+            if (
+                !(o instanceof AbstractConfig<?>.Value<?, ?> value)
+            ) return false;
             return token.equals(value.token);
         }
 
@@ -505,6 +572,7 @@ public abstract class AbstractConfig<C extends AbstractConfig<C>> {
     }
 
     public class IntValue extends Value<Integer, IntValue> {
+
         private int min = Integer.MIN_VALUE;
         private int max = Integer.MAX_VALUE;
 
@@ -516,7 +584,12 @@ public abstract class AbstractConfig<C extends AbstractConfig<C>> {
             super(t);
         }
 
-        public IntValue(String path, String key, int defaultValue, boolean isDeprecated) {
+        public IntValue(
+            String path,
+            String key,
+            int defaultValue,
+            boolean isDeprecated
+        ) {
             super(path, key, defaultValue, isDeprecated);
         }
 
@@ -571,6 +644,7 @@ public abstract class AbstractConfig<C extends AbstractConfig<C>> {
     }
 
     public class FloatValue extends Value<Float, FloatValue> {
+
         private float min = -Float.MAX_VALUE;
         private float max = Float.MAX_VALUE;
 
@@ -582,7 +656,12 @@ public abstract class AbstractConfig<C extends AbstractConfig<C>> {
             super(t);
         }
 
-        public FloatValue(String path, String key, float defaultValue, boolean isDeprecated) {
+        public FloatValue(
+            String path,
+            String key,
+            float defaultValue,
+            boolean isDeprecated
+        ) {
             super(path, key, defaultValue, isDeprecated);
         }
 
@@ -633,6 +712,7 @@ public abstract class AbstractConfig<C extends AbstractConfig<C>> {
     }
 
     public class BooleanValue extends Value<Boolean, BooleanValue> {
+
         public BooleanValue(String path, String key, boolean defaultValue) {
             super(path, key, defaultValue);
         }
@@ -641,7 +721,12 @@ public abstract class AbstractConfig<C extends AbstractConfig<C>> {
             super(t);
         }
 
-        public BooleanValue(String path, String key, boolean defaultValue, boolean isDeprecated) {
+        public BooleanValue(
+            String path,
+            String key,
+            boolean defaultValue,
+            boolean isDeprecated
+        ) {
             super(path, key, defaultValue, isDeprecated);
         }
 
@@ -677,9 +762,11 @@ public abstract class AbstractConfig<C extends AbstractConfig<C>> {
          * @return a new BooleanValue that is only enabled if the conditions are true
          */
         public BooleanValue and(BooleanValue... condition) {
-            final BooleanValue res = and(() -> Arrays.stream(condition)
-                                                     .map(c -> c.get())
-                                                     .reduce(true, (p, c) -> p && c));
+            final BooleanValue res = and(() ->
+                Arrays.stream(condition)
+                    .map(c -> c.get())
+                    .reduce(true, (p, c) -> p && c)
+            );
             if (condition.length == 1) res.setDependency(condition[0]);
             return res;
         }
@@ -702,7 +789,11 @@ public abstract class AbstractConfig<C extends AbstractConfig<C>> {
         }
 
         public BooleanValue or(BooleanValue... condition) {
-            return or(() -> Arrays.stream(condition).map(c -> c.get()).reduce(true, (p, c) -> p || c));
+            return or(() ->
+                Arrays.stream(condition)
+                    .map(c -> c.get())
+                    .reduce(true, (p, c) -> p || c)
+            );
         }
 
         public BooleanValue or(Supplier<Boolean> condition) {
@@ -728,6 +819,7 @@ public abstract class AbstractConfig<C extends AbstractConfig<C>> {
     }
 
     public class StringValue extends Value<String, StringValue> {
+
         public StringValue(String path, String key, String defaultValue) {
             super(path, key, defaultValue);
         }
@@ -736,7 +828,12 @@ public abstract class AbstractConfig<C extends AbstractConfig<C>> {
             super(t);
         }
 
-        public StringValue(String path, String key, String defaultValue, boolean isDeprecated) {
+        public StringValue(
+            String path,
+            String key,
+            String defaultValue,
+            boolean isDeprecated
+        ) {
             super(path, key, defaultValue, isDeprecated);
         }
 
@@ -763,11 +860,17 @@ public abstract class AbstractConfig<C extends AbstractConfig<C>> {
     }
 
     public class BlockPosValue extends Value<BlockPos, BlockPosValue> {
+
         public BlockPosValue(String path, String key, BlockPos defaultValue) {
             super(path, key, defaultValue);
         }
 
-        public BlockPosValue(String path, String key, BlockPos defaultValue, boolean isDeprecated) {
+        public BlockPosValue(
+            String path,
+            String key,
+            BlockPos defaultValue,
+            boolean isDeprecated
+        ) {
             super(path, key, defaultValue, isDeprecated);
         }
 
@@ -782,7 +885,11 @@ public abstract class AbstractConfig<C extends AbstractConfig<C>> {
         @Override
         protected BlockPos convert(@NotNull JsonElement el) {
             JsonObject o = el.getAsJsonObject();
-            return new BlockPos(o.get("x").getAsInt(), o.get("y").getAsInt(), o.get("z").getAsInt());
+            return new BlockPos(
+                o.get("x").getAsInt(),
+                o.get("y").getAsInt(),
+                o.get("z").getAsInt()
+            );
         }
 
         @Override

@@ -3,23 +3,21 @@ package de.ambertation.wunderlib.ui.vanilla;
 import de.ambertation.wunderlib.ui.ColorHelper;
 import de.ambertation.wunderlib.ui.layout.components.*;
 import de.ambertation.wunderlib.ui.layout.values.Value;
-
-import net.minecraft.Util;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-
+import net.minecraft.util.Util;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class LayoutScreen extends Screen {
+
     protected static final Runnable EMPTY_SCREEN = () -> {
         Minecraft.getInstance().setScreen(null);
     };
@@ -48,37 +46,42 @@ public abstract class LayoutScreen extends Screen {
     }
 
     public LayoutScreen(
-            @Nullable Screen parent,
-            Component component,
-            int topPadding,
-            int bottomPadding,
-            int sidePadding
+        @Nullable Screen parent,
+        Component component,
+        int topPadding,
+        int bottomPadding,
+        int sidePadding
     ) {
-        this(setScreenOnClose(parent), component, topPadding, bottomPadding, sidePadding);
+        this(
+            setScreenOnClose(parent),
+            component,
+            topPadding,
+            bottomPadding,
+            sidePadding
+        );
     }
-
 
     public LayoutScreen(@Nullable Runnable onClose, Component component) {
         this(onClose, component, 20, 10, 20, 15);
     }
 
     public LayoutScreen(
-            @Nullable Runnable onClose,
-            Component component,
-            int topPadding,
-            int bottomPadding,
-            int sidePadding
+        @Nullable Runnable onClose,
+        Component component,
+        int topPadding,
+        int bottomPadding,
+        int sidePadding
     ) {
         this(onClose, component, topPadding, bottomPadding, sidePadding, 15);
     }
 
     public LayoutScreen(
-            @Nullable Runnable onClose,
-            Component component,
-            int topPadding,
-            int bottomPadding,
-            int sidePadding,
-            int titleSpacing
+        @Nullable Runnable onClose,
+        Component component,
+        int topPadding,
+        int bottomPadding,
+        int sidePadding,
+        int titleSpacing
     ) {
         super(component);
         this.onClose = onClose;
@@ -98,12 +101,14 @@ public abstract class LayoutScreen extends Screen {
 
     protected void openLink(String uri) {
         ConfirmLinkScreen cls = new ConfirmLinkScreen(
-                bl -> {
-                    if (bl) {
-                        Util.getPlatform().openUri(uri);
-                    }
-                    this.minecraft.setScreen(this);
-                }, uri, true
+            bl -> {
+                if (bl) {
+                    Util.getPlatform().openUri(uri);
+                }
+                this.minecraft.setScreen(this);
+            },
+            uri,
+            true
         );
 
         Minecraft.getInstance().setScreen(cls);
@@ -120,14 +125,19 @@ public abstract class LayoutScreen extends Screen {
     }
 
     protected LayoutComponent<?, ?> createTitle() {
-        var text = new Text(fit(), fit(), title).centerHorizontal()
-                                                .setColor(ColorHelper.WHITE)
-                                                .setDebugName("title");
+        var text = new Text(fit(), fit(), title)
+            .centerHorizontal()
+            .setColor(ColorHelper.WHITE)
+            .setDebugName("title");
         return text;
     }
 
-    protected LayoutComponent<?, ?> createScreen(LayoutComponent<?, ?> content) {
-        VerticalStack rows = new VerticalStack(fill(), fill()).setDebugName("title stack");
+    protected LayoutComponent<?, ?> createScreen(
+        LayoutComponent<?, ?> content
+    ) {
+        VerticalStack rows = new VerticalStack(fill(), fill()).setDebugName(
+            "title stack"
+        );
 
         if (topPadding > 0) rows.addSpacer(topPadding);
         rows.add(createTitle());
@@ -137,7 +147,9 @@ public abstract class LayoutScreen extends Screen {
 
         if (sidePadding <= 0) return rows;
 
-        HorizontalStack cols = new HorizontalStack(fill(), fill()).setDebugName("padded side");
+        HorizontalStack cols = new HorizontalStack(fill(), fill()).setDebugName(
+            "padded side"
+        );
         cols.addSpacer(sidePadding);
         cols.add(rows);
         cols.addSpacer(sidePadding);
@@ -145,28 +157,29 @@ public abstract class LayoutScreen extends Screen {
         return cols;
     }
 
-    public void renderBackgroundLayer(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
-       
-    }
-
+    public void renderBackgroundLayer(
+        GuiGraphics guiGraphics,
+        int mouseX,
+        int mouseY,
+        float delta
+    ) {}
 
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         renderBackgroundLayer(guiGraphics, i, j, f);
         super.render(guiGraphics, i, j, f);
 
-//        guiGraphics.drawString(font, "HelloHello", 10, 10, ColorHelper.WHITE);
-//        guiGraphics.drawManaged(() -> {
-//            TooltipRenderUtil.renderTooltipBackground(guiGraphics, 0, 0, 20, 100, 400);
-//
-//        });
-//        guiGraphics.pose().pushPose();
-//        guiGraphics.pose().translate(0, 0, 400);
-//        guiGraphics.fill(20, 0, 40, 100, ColorHelper.BLUE);
-//        guiGraphics.drawString(font, "WorldWorld", 10, 30, ColorHelper.WHITE);
-//        guiGraphics.pose().popPose();
-////        guiGraphics.fill(0, 0, 20, 100, ColorHelper.RED);
-
+        //        guiGraphics.drawString(font, "HelloHello", 10, 10, ColorHelper.WHITE);
+        //        guiGraphics.drawManaged(() -> {
+        //            TooltipRenderUtil.renderTooltipBackground(guiGraphics, 0, 0, 20, 100, 400);
+        //
+        //        });
+        //        guiGraphics.pose().pushPose();
+        //        guiGraphics.pose().translate(0, 0, 400);
+        //        guiGraphics.fill(20, 0, 40, 100, ColorHelper.BLUE);
+        //        guiGraphics.drawString(font, "WorldWorld", 10, 30, ColorHelper.WHITE);
+        //        guiGraphics.pose().popPose();
+        ////        guiGraphics.fill(0, 0, 20, 100, ColorHelper.RED);
     }
 
     protected static Runnable setScreenOnClose(Screen screen) {
@@ -176,7 +189,7 @@ public abstract class LayoutScreen extends Screen {
         };
     }
 
-    final protected void closeScreen() {
+    protected final void closeScreen() {
         onClose();
     }
 
@@ -221,7 +234,6 @@ public abstract class LayoutScreen extends Screen {
     public static MutableComponent literal(String content) {
         return Component.literal(content);
     }
-
 
     public void setOverlayProvider(OverlayProvider newOverlay) {
         if (overlayProvider != null) {

@@ -1,14 +1,11 @@
 package de.ambertation.wunderlib.ui.layout.components.input;
 
 import de.ambertation.wunderlib.ui.layout.values.Rectangle;
-
-import net.minecraft.client.gui.components.events.ContainerEventHandler;
-import net.minecraft.client.gui.components.events.GuiEventListener;
-
+import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-
-import java.util.Optional;
+import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 
 @Environment(EnvType.CLIENT)
 public interface RelativeContainerEventHandler extends ContainerEventHandler {
@@ -24,22 +21,47 @@ public interface RelativeContainerEventHandler extends ContainerEventHandler {
             //getFocused().mouseClicked(d, e, i);
         }
         Rectangle r = getInputBounds();
-        return ContainerEventHandler.super.mouseClicked(d - r.left, e - r.top, i);
+        return ContainerEventHandler.super.mouseClicked(
+            d - r.left,
+            e - r.top,
+            i
+        );
     }
 
     default boolean mouseReleased(double d, double e, int i) {
         Rectangle r = getInputBounds();
-        return ContainerEventHandler.super.mouseReleased(d - r.left, e - r.top, i);
+        return ContainerEventHandler.super.mouseReleased(
+            d - r.left,
+            e - r.top,
+            i
+        );
     }
 
-    default boolean mouseDragged(double d, double e, int i, double f, double g) {
+    default boolean mouseDragged(
+        double d,
+        double e,
+        int i,
+        double f,
+        double g
+    ) {
         Rectangle r = getInputBounds();
-        return ContainerEventHandler.super.mouseDragged(d - r.left, e - r.top, i, f - r.left, g - r.top);
+        return ContainerEventHandler.super.mouseDragged(
+            d - r.left,
+            e - r.top,
+            i,
+            f - r.left,
+            g - r.top
+        );
     }
 
     default boolean mouseScrolled(double d, double e, double f, double g) {
         Rectangle r = getInputBounds();
-        return ContainerEventHandler.super.mouseScrolled(d - r.left, e - r.top, f, g);
+        return ContainerEventHandler.super.mouseScrolled(
+            d - r.left,
+            e - r.top,
+            f,
+            g
+        );
     }
 
     default boolean isMouseOver(double x, double y) {
@@ -52,4 +74,3 @@ public interface RelativeContainerEventHandler extends ContainerEventHandler {
         return res || r.contains(x, y);
     }
 }
-

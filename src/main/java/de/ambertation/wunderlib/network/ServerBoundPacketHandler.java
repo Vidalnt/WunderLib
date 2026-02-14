@@ -1,14 +1,15 @@
 package de.ambertation.wunderlib.network;
 
-import net.minecraft.resources.ResourceLocation;
-
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.ApiStatus;
 
-public class ServerBoundPacketHandler<T extends ServerBoundNetworkPayload<T>> extends PacketHandler<T> {
+public class ServerBoundPacketHandler<
+    T extends ServerBoundNetworkPayload<T>
+> extends PacketHandler<T> {
+
     private static SendToServerAdapter sendToServerAdapter;
 
     @ApiStatus.Internal
@@ -17,22 +18,25 @@ public class ServerBoundPacketHandler<T extends ServerBoundNetworkPayload<T>> ex
     }
 
     public ServerBoundPacketHandler(
-            ResourceLocation channel,
-            NetworkPayload.NetworkPayloadFactory<T> factory
+        Identifier channel,
+        NetworkPayload.NetworkPayloadFactory<T> factory
     ) {
         super(channel, factory);
     }
 
     public static <T extends ServerBoundNetworkPayload<T>> void register(
-            ServerBoundPacketHandler<T> packetHandler
+        ServerBoundPacketHandler<T> packetHandler
     ) {
-        PayloadTypeRegistry.playC2S().register(packetHandler.CHANNEL, packetHandler.STREAM_CODEC);
+        PayloadTypeRegistry.playC2S().register(
+            packetHandler.CHANNEL,
+            packetHandler.STREAM_CODEC
+        );
 
         ServerPlayConnectionEvents.INIT.register((handler, server) -> {
             ServerPlayNetworking.registerReceiver(
-                    handler,
-                    packetHandler.CHANNEL,
-                    packetHandler::receiveOnServer
+                handler,
+                packetHandler.CHANNEL,
+                packetHandler::receiveOnServer
             );
         });
 
@@ -41,16 +45,21 @@ public class ServerBoundPacketHandler<T extends ServerBoundNetworkPayload<T>> ex
         });
     }
 
-    public static <T extends ServerBoundNetworkPayload<T>> ServerBoundPacketHandler<T> register(
-            ResourceLocation channel,
-            NetworkPayload.NetworkPayloadFactory<T> factory
+    public static <
+        T extends ServerBoundNetworkPayload<T>
+    > ServerBoundPacketHandler<T> register(
+        Identifier channel,
+        NetworkPayload.NetworkPayloadFactory<T> factory
     ) {
-        ServerBoundPacketHandler<T> packetHandler = new ServerBoundPacketHandler<>(channel, factory);
+        ServerBoundPacketHandler<T> packetHandler =
+            new ServerBoundPacketHandler<>(channel, factory);
         register(packetHandler);
         return packetHandler;
     }
 
-    public static <T extends ServerBoundNetworkPayload<T>> void sendToServer(T payload) {
+    public static <T extends ServerBoundNetworkPayload<T>> void sendToServer(
+        T payload
+    ) {
         if (/*EnvHelper.isClient() &&*/ sendToServerAdapter != null) {
             payload.prepareOnClient();
             sendToServerAdapter.sendToServer(payload);
@@ -60,15 +69,15 @@ public class ServerBoundPacketHandler<T extends ServerBoundNetworkPayload<T>> ex
     }
 
     private void receiveOnServer(
-            T payload,
-            ServerPlayNetworking.Context context
+        T payload,
+        ServerPlayNetworking.Context context
     ) {
         payload.processOnServer(context.player(), context.responseSender());
 
-        final Runnable runner = () -> payload.processOnGameThread(context.player().getServer(), context.player());
-        final var server = context
-                .player()
-                .getServer();
+        final var server = context.server();
+        final Runnable runner = () ->
+            payload.processOnGameThread(server, context.player());
+
         if (server != null) {
             if (payload.isBlocking()) server.executeBlocking(runner);
             else server.execute(runner);

@@ -6,22 +6,26 @@ import de.ambertation.wunderlib.ui.layout.values.Rectangle;
 import de.ambertation.wunderlib.ui.layout.values.Size;
 import de.ambertation.wunderlib.ui.layout.values.Value;
 import de.ambertation.wunderlib.ui.vanilla.VanillaScrollerRenderer;
-
+import java.util.LinkedList;
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
-
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-
-import java.util.LinkedList;
-import java.util.List;
 import org.jetbrains.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-public abstract class AbstractStack<R extends ComponentRenderer, T extends AbstractStack<R, T>> extends LayoutComponent<R, T> implements RelativeContainerEventHandler {
+public abstract class AbstractStack<
+        R extends ComponentRenderer,
+        T extends AbstractStack<R, T>
+    >
+    extends LayoutComponent<R, T>
+    implements RelativeContainerEventHandler
+{
+
     protected final List<LayoutComponent<?, ?>> components = new LinkedList<>();
 
     public AbstractStack(Value width, Value height) {
@@ -34,41 +38,66 @@ public abstract class AbstractStack<R extends ComponentRenderer, T extends Abstr
 
     @Override
     public int fillWidth(int parentSize, int fillSize) {
-        double totalFillWeight = components.stream().map(c -> c.width.fillWeight()).reduce(0.0, Double::sum);
-        return components.stream()
-                         .map(c -> c.width.fill(fillSize, totalFillWeight))
-                         .reduce(0, Integer::sum);
+        double totalFillWeight = components
+            .stream()
+            .map(c -> c.width.fillWeight())
+            .reduce(0.0, Double::sum);
+        return components
+            .stream()
+            .map(c -> c.width.fill(fillSize, totalFillWeight))
+            .reduce(0, Integer::sum);
     }
 
     @Override
     public int fillHeight(int parentSize, int fillSize) {
-        double totalFillHeight = components.stream().map(c -> c.height.fillWeight()).reduce(0.0, Double::sum);
-        return components.stream()
-                         .map(c -> c.height.fill(fillSize, totalFillHeight))
-                         .reduce(0, Integer::sum);
+        double totalFillHeight = components
+            .stream()
+            .map(c -> c.height.fillWeight())
+            .reduce(0.0, Double::sum);
+        return components
+            .stream()
+            .map(c -> c.height.fill(fillSize, totalFillHeight))
+            .reduce(0, Integer::sum);
     }
 
     @Override
     public void updateScreenBounds(Panel parentpanel, int worldX, int worldY) {
         super.updateScreenBounds(parentpanel, worldX, worldY);
         for (LayoutComponent<?, ?> c : components) {
-            c.updateScreenBounds(parentpanel, screenBounds.left, screenBounds.top);
+            c.updateScreenBounds(
+                parentpanel,
+                screenBounds.left,
+                screenBounds.top
+            );
         }
     }
 
-
     @Override
     protected void renderInBounds(
-            GuiGraphics guiGraphics,
-            int mouseX,
-            int mouseY,
-            float deltaTicks,
-            Rectangle renderBounds,
-            Rectangle clipRect
+        GuiGraphics guiGraphics,
+        int mouseX,
+        int mouseY,
+        float deltaTicks,
+        Rectangle renderBounds,
+        Rectangle clipRect
     ) {
-        super.renderInBounds(guiGraphics, mouseX, mouseY, deltaTicks, renderBounds, clipRect);
+        super.renderInBounds(
+            guiGraphics,
+            mouseX,
+            mouseY,
+            deltaTicks,
+            renderBounds,
+            clipRect
+        );
         for (LayoutComponent<?, ?> c : components) {
-            c.render(guiGraphics, mouseX, mouseY, deltaTicks, renderBounds, clipRect);
+            c.render(
+                guiGraphics,
+                mouseX,
+                mouseY,
+                deltaTicks,
+                renderBounds,
+                clipRect
+            );
         }
     }
 
@@ -118,7 +147,10 @@ public abstract class AbstractStack<R extends ComponentRenderer, T extends Abstr
         return (T) this;
     }
 
-    protected T replace(LayoutComponent<?, ?> oldComponent, LayoutComponent<?, ?> newComponent) {
+    protected T replace(
+        LayoutComponent<?, ?> oldComponent,
+        LayoutComponent<?, ?> newComponent
+    ) {
         if (this.components.remove(oldComponent)) {
             this.components.add(newComponent);
         }
@@ -153,103 +185,156 @@ public abstract class AbstractStack<R extends ComponentRenderer, T extends Abstr
         return addEmpty(Value.fill());
     }
 
-
-    protected Image addIcon(ResourceLocation location, Size resourceSize) {
-        Image i = new Image(Value.fixed(24), Value.fixed(24), location, resourceSize);
+    protected Image addIcon(Identifier location, Size resourceSize) {
+        Image i = new Image(
+            Value.fixed(24),
+            Value.fixed(24),
+            location,
+            resourceSize
+        );
         add(i);
         return i;
     }
 
-    protected Image addImage(Value width, Value height, ResourceLocation location, Size resourceSize) {
+    protected Image addImage(
+        Value width,
+        Value height,
+        Identifier location,
+        Size resourceSize
+    ) {
         Image i = new Image(width, height, location, resourceSize);
         add(i);
         return i;
     }
 
     protected Checkbox addCheckbox(
-            Value width, Value height, Component component,
-            boolean selected
+        Value width,
+        Value height,
+        Component component,
+        boolean selected
     ) {
         Checkbox c = new Checkbox(width, height, component, selected, true);
         add(c);
         return c;
     }
 
-    protected <T> DropDown<T> addDropDown(
-            Value width, Value height
-    ) {
+    protected <T> DropDown<T> addDropDown(Value width, Value height) {
         DropDown<T> c = new DropDown<>(width, height);
         add(c);
         return c;
     }
 
-    protected Button addButton(
-            Value width, Value height,
-            Component component
-    ) {
+    protected Button addButton(Value width, Value height, Component component) {
         Button b = new Button(width, height, component);
         add(b);
         return b;
     }
 
-    protected VerticalScroll<VanillaScrollerRenderer> addScrollable(LayoutComponent<?, ?> content) {
+    protected VerticalScroll<VanillaScrollerRenderer> addScrollable(
+        LayoutComponent<?, ?> content
+    ) {
         return addScrollable(Value.fill(), Value.fill(), content);
     }
 
     protected VerticalScroll<VanillaScrollerRenderer> addScrollable(
-            Value width,
-            Value height,
-            LayoutComponent<?, ?> content
+        Value width,
+        Value height,
+        LayoutComponent<?, ?> content
     ) {
-        VerticalScroll<VanillaScrollerRenderer> s = VerticalScroll.create(width, height, content);
+        VerticalScroll<VanillaScrollerRenderer> s = VerticalScroll.create(
+            width,
+            height,
+            content
+        );
         add(s);
         return s;
     }
 
-    protected Text addText(Value width, Value height, net.minecraft.network.chat.Component text) {
+    protected Text addText(
+        Value width,
+        Value height,
+        net.minecraft.network.chat.Component text
+    ) {
         Text t = new Text(width, height, text);
         add(t);
         return t;
     }
 
-    protected MultiLineText addMultilineText(Value width, Value height, net.minecraft.network.chat.Component text) {
+    protected MultiLineText addMultilineText(
+        Value width,
+        Value height,
+        net.minecraft.network.chat.Component text
+    ) {
         MultiLineText t = new MultiLineText(width, height, text);
         add(t);
         return t;
     }
 
     protected Range<Integer> addRange(
-            Value width, Value height,
-            net.minecraft.network.chat.Component titleOrNull,
-            int minValue, int maxValue, int initialValue
+        Value width,
+        Value height,
+        net.minecraft.network.chat.Component titleOrNull,
+        int minValue,
+        int maxValue,
+        int initialValue
     ) {
-        Range<Integer> r = new Range<>(width, height, titleOrNull, minValue, maxValue, initialValue);
+        Range<Integer> r = new Range<>(
+            width,
+            height,
+            titleOrNull,
+            minValue,
+            maxValue,
+            initialValue
+        );
         add(r);
         return r;
     }
 
     protected Range<Float> addRange(
-            Value width, Value height,
-            net.minecraft.network.chat.Component titleOrNull,
-            float minValue, float maxValue, float initialValue
+        Value width,
+        Value height,
+        net.minecraft.network.chat.Component titleOrNull,
+        float minValue,
+        float maxValue,
+        float initialValue
     ) {
-        Range<Float> r = new Range<>(width, height, titleOrNull, minValue, maxValue, initialValue);
+        Range<Float> r = new Range<>(
+            width,
+            height,
+            titleOrNull,
+            minValue,
+            maxValue,
+            initialValue
+        );
         add(r);
         return r;
     }
 
     protected Range<Double> addRange(
-            Value width, Value height,
-            net.minecraft.network.chat.Component titleOrNull,
-            double minValue, double maxValue, double initialValue
+        Value width,
+        Value height,
+        net.minecraft.network.chat.Component titleOrNull,
+        double minValue,
+        double maxValue,
+        double initialValue
     ) {
-        Range<Double> r = new Range<>(width, height, titleOrNull, minValue, maxValue, initialValue);
+        Range<Double> r = new Range<>(
+            width,
+            height,
+            titleOrNull,
+            minValue,
+            maxValue,
+            initialValue
+        );
         add(r);
         return r;
     }
 
     protected Input addInput(
-            Value width, Value height, net.minecraft.network.chat.Component titleOrNull, String initialValue
+        Value width,
+        Value height,
+        net.minecraft.network.chat.Component titleOrNull,
+        String initialValue
     ) {
         Input i = new Input(width, height, titleOrNull, initialValue);
         add(i);
@@ -263,10 +348,10 @@ public abstract class AbstractStack<R extends ComponentRenderer, T extends Abstr
     }
 
     protected ColorPicker addColorPicker(
-            Value width,
-            Value height,
-            net.minecraft.network.chat.Component titleOrNull,
-            int color
+        Value width,
+        Value height,
+        net.minecraft.network.chat.Component titleOrNull,
+        int color
     ) {
         ColorPicker c = new ColorPicker(width, height, titleOrNull, color);
         add(c);
@@ -274,7 +359,10 @@ public abstract class AbstractStack<R extends ComponentRenderer, T extends Abstr
     }
 
     protected HLine addHorizontalSeparator(int height) {
-        return addHLine(Value.relative(1.0 / 1.618033988749894), Value.fixed(height));
+        return addHLine(
+            Value.relative(1.0 / 1.618033988749894),
+            Value.fixed(height)
+        );
     }
 
     protected HLine addHorizontalLine(int height) {
@@ -288,7 +376,10 @@ public abstract class AbstractStack<R extends ComponentRenderer, T extends Abstr
     }
 
     protected VLine addVerticalSeparator(int width) {
-        return addVLine(Value.fixed(width), Value.relative(1.0 / 1.618033988749894));
+        return addVLine(
+            Value.fixed(width),
+            Value.relative(1.0 / 1.618033988749894)
+        );
     }
 
     protected VLine addVerticalLine(int width) {
@@ -301,7 +392,11 @@ public abstract class AbstractStack<R extends ComponentRenderer, T extends Abstr
         return l;
     }
 
-    protected Container addContainered(Value width, Value height, LayoutComponent<?, ?> content) {
+    protected Container addContainered(
+        Value width,
+        Value height,
+        LayoutComponent<?, ?> content
+    ) {
         Container c = new Container(width, height);
         c.addChild(content);
         add(c);
@@ -315,4 +410,3 @@ public abstract class AbstractStack<R extends ComponentRenderer, T extends Abstr
         return i;
     }
 }
-

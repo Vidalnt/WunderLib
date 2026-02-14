@@ -1,19 +1,21 @@
 package de.ambertation.wunderlib.network;
 
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-
 import java.util.Collection;
 import java.util.LinkedList;
 import java.util.List;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.ApiStatus;
 
-public class ClientBoundPacketHandler<T extends ClientBoundNetworkPayload<T>> extends PacketHandler<T> {
-    static List<ClientBoundPacketHandler<?>> packetHandlers = new LinkedList<>();
+public class ClientBoundPacketHandler<
+    T extends ClientBoundNetworkPayload<T>
+> extends PacketHandler<T> {
+
+    static List<ClientBoundPacketHandler<?>> packetHandlers =
+        new LinkedList<>();
     private static SendToClientAdapter sendToClientAdapter;
 
     @ApiStatus.Internal
@@ -26,16 +28,19 @@ public class ClientBoundPacketHandler<T extends ClientBoundNetworkPayload<T>> ex
     }
 
     public ClientBoundPacketHandler(
-            ResourceLocation channel,
-            NetworkPayload.NetworkPayloadFactory<T> factory
+        Identifier channel,
+        NetworkPayload.NetworkPayloadFactory<T> factory
     ) {
         super(channel, factory);
     }
 
     public static <T extends ClientBoundNetworkPayload<T>> void register(
-            ClientBoundPacketHandler<T> packetHandler
+        ClientBoundPacketHandler<T> packetHandler
     ) {
-        PayloadTypeRegistry.playS2C().register(packetHandler.CHANNEL, packetHandler.STREAM_CODEC);
+        PayloadTypeRegistry.playS2C().register(
+            packetHandler.CHANNEL,
+            packetHandler.STREAM_CODEC
+        );
 
         if (sendToClientAdapter != null) {
             sendToClientAdapter.setupConnectionHandler(packetHandler);
@@ -44,47 +49,53 @@ public class ClientBoundPacketHandler<T extends ClientBoundNetworkPayload<T>> ex
         }
     }
 
-    public static <T extends ClientBoundNetworkPayload<T>> ClientBoundPacketHandler<T> register(
-            ResourceLocation channel,
-            NetworkPayload.NetworkPayloadFactory<T> factory
+    public static <
+        T extends ClientBoundNetworkPayload<T>
+    > ClientBoundPacketHandler<T> register(
+        Identifier channel,
+        NetworkPayload.NetworkPayloadFactory<T> factory
     ) {
-        ClientBoundPacketHandler<T> packetHandler = new ClientBoundPacketHandler<>(channel, factory);
+        ClientBoundPacketHandler<T> packetHandler =
+            new ClientBoundPacketHandler<>(channel, factory);
         register(packetHandler);
         return packetHandler;
     }
 
-    public static <T extends ClientBoundNetworkPayload<T>> void sendToClient(ServerPlayer player, T payload) {
+    public static <T extends ClientBoundNetworkPayload<T>> void sendToClient(
+        ServerPlayer player,
+        T payload
+    ) {
         //when starting a game in the UI, the environment is always client
-//        if (!EnvHelper.isClient()) {
+        //        if (!EnvHelper.isClient()) {
         payload.prepareOnServer(player);
         ServerPlayNetworking.send(player, payload);
-//        } else {
-//            //
-//        }
+        //        } else {
+        //            //
+        //        }
     }
 
     public static <T extends ClientBoundNetworkPayload<T>> void sendToClient(
-            ServerLevel serverLevel,
-            T payload
+        ServerLevel serverLevel,
+        T payload
     ) {
-//        if (!EnvHelper.isClient()) {
+        //        if (!EnvHelper.isClient()) {
         sendToClient(serverLevel.players(), payload);
-//        } else {
-//            //
-//        }
+        //        } else {
+        //            //
+        //        }
     }
 
     public static <T extends ClientBoundNetworkPayload<T>> void sendToClient(
-            Collection<ServerPlayer> players,
-            T payload
+        Collection<ServerPlayer> players,
+        T payload
     ) {
-//        if (!EnvHelper.isClient()) {
+        //        if (!EnvHelper.isClient()) {
         players.forEach(player -> {
             payload.prepareOnServer(player);
             ServerPlayNetworking.send(player, payload);
         });
-//        } else {
-//            //
-//        }
+        //        } else {
+        //            //
+        //        }
     }
 }
