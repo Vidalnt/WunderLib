@@ -6,47 +6,58 @@ import de.ambertation.wunderlib.ui.layout.components.render.RenderHelper;
 import de.ambertation.wunderlib.ui.layout.values.Alignment;
 import de.ambertation.wunderlib.ui.layout.values.Rectangle;
 import de.ambertation.wunderlib.ui.layout.values.Value;
-
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.renderer.RenderPipelines;
-
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-
 import java.util.LinkedList;
 import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import org.jetbrains.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-public class Container extends LayoutComponent<Container.ContainerRenderer, Container> implements RelativeContainerEventHandler {
+public class Container
+    extends LayoutComponent<Container.ContainerRenderer, Container>
+    implements RelativeContainerEventHandler
+{
+
     public static class ContainerRenderer implements ComponentRenderer {
+
         Container linkedContainer;
 
         @Override
         public void renderInBounds(
-                GuiGraphics guiGraphics,
-                int mouseX,
-                int mouseY,
-                float deltaTicks,
-                Rectangle bounds,
-                Rectangle clipRect
+            GuiGraphics guiGraphics,
+            int mouseX,
+            int mouseY,
+            float deltaTicks,
+            Rectangle bounds,
+            Rectangle clipRect
         ) {
             if (linkedContainer != null) {
                 if ((linkedContainer.backgroundColor & 0xFF000000) != 0) {
                     // Use the new rendering pipeline for background fill
                     guiGraphics.fill(
-                            RenderPipelines.GUI,
-                            0,
-                            0,
-                            bounds.width,
-                            bounds.height,
-                            linkedContainer.backgroundColor
+                        RenderPipelines.GUI,
+                        0,
+                        0,
+                        bounds.width,
+                        bounds.height,
+                        linkedContainer.backgroundColor
                     );
                 }
 
-                if ((linkedContainer.outlineColor & 0xFF000000) != 0)
-                    RenderHelper.outline(guiGraphics, 0, 0, bounds.width, bounds.height, linkedContainer.outlineColor);
+                if (
+                    (linkedContainer.outlineColor & 0xFF000000) != 0
+                ) RenderHelper.outline(
+                    guiGraphics,
+                    0,
+                    0,
+                    bounds.width,
+                    bounds.height,
+                    linkedContainer.outlineColor
+                );
             }
         }
     }
@@ -71,10 +82,7 @@ public class Container extends LayoutComponent<Container.ContainerRenderer, Cont
     int backgroundColor = 0;
     int outlineColor = 0;
 
-    public Container(
-            Value width,
-            Value height
-    ) {
+    public Container(Value width, Value height) {
         super(width, height, new ContainerRenderer());
         renderer.linkedContainer = this;
     }
@@ -130,16 +138,20 @@ public class Container extends LayoutComponent<Container.ContainerRenderer, Cont
 
     @Override
     public int getContentWidth() {
-        return children.stream()
-                       .map(Positional::getMaxX)
-                       .reduce(0, Math::max) + paddingLeft + paddingRight;
+        return (
+            children.stream().map(Positional::getMaxX).reduce(0, Math::max) +
+            paddingLeft +
+            paddingRight
+        );
     }
 
     @Override
     public int getContentHeight() {
-        return children.stream()
-                       .map(Positional::getMaxY)
-                       .reduce(0, Math::max) + paddingTop + paddingBottom;
+        return (
+            children.stream().map(Positional::getMaxY).reduce(0, Math::max) +
+            paddingTop +
+            paddingBottom
+        );
     }
 
     @Override
@@ -149,7 +161,10 @@ public class Container extends LayoutComponent<Container.ContainerRenderer, Cont
 
     @Override
     public List<? extends GuiEventListener> children() {
-        return children.stream().map(p -> p.component).toList();
+        return children
+            .stream()
+            .map(p -> p.component)
+            .toList();
     }
 
     @Override
@@ -177,8 +192,12 @@ public class Container extends LayoutComponent<Container.ContainerRenderer, Cont
     protected int updateContainerWidth(int containerWidth) {
         int myWidth = width.calculateOrFill(containerWidth);
         for (var child : children) {
-            child.component.width.calculateOrFill(myWidth - (paddingLeft + paddingRight));
-            child.component.updateContainerWidth(child.component.width.calculatedSize());
+            child.component.width.calculateOrFill(
+                myWidth - (paddingLeft + paddingRight)
+            );
+            child.component.updateContainerWidth(
+                child.component.width.calculatedSize()
+            );
         }
         return myWidth;
     }
@@ -187,29 +206,44 @@ public class Container extends LayoutComponent<Container.ContainerRenderer, Cont
     protected int updateContainerHeight(int containerHeight) {
         int myHeight = height.calculateOrFill(containerHeight);
         for (var child : children) {
-            child.component.height.calculateOrFill(myHeight - (paddingTop + paddingBottom));
-            child.component.updateContainerHeight(child.component.height.calculatedSize());
+            child.component.height.calculateOrFill(
+                myHeight - (paddingTop + paddingBottom)
+            );
+            child.component.updateContainerHeight(
+                child.component.height.calculatedSize()
+            );
         }
         return myHeight;
     }
 
     @Override
     protected void renderInBounds(
-            GuiGraphics guiGraphics,
-            int mouseX,
-            int mouseY,
-            float deltaTicks,
-            Rectangle renderBounds,
-            Rectangle clipRect
+        GuiGraphics guiGraphics,
+        int mouseX,
+        int mouseY,
+        float deltaTicks,
+        Rectangle renderBounds,
+        Rectangle clipRect
     ) {
         if (visible) {
-            super.renderInBounds(guiGraphics, mouseX, mouseY, deltaTicks, renderBounds, clipRect);
+            super.renderInBounds(
+                guiGraphics,
+                mouseX,
+                mouseY,
+                deltaTicks,
+                renderBounds,
+                clipRect
+            );
 
             setClippingRect(guiGraphics, clipRect);
             for (var child : children) {
                 child.component.render(
-                        guiGraphics, mouseX, mouseY, deltaTicks,
-                        renderBounds, clipRect
+                    guiGraphics,
+                    mouseX,
+                    mouseY,
+                    deltaTicks,
+                    renderBounds,
+                    clipRect
                 );
             }
             setClippingRect(guiGraphics, null);
@@ -221,15 +255,22 @@ public class Container extends LayoutComponent<Container.ContainerRenderer, Cont
         super.setRelativeBounds(left, top);
 
         for (var child : children) {
-            int childLeft = (relativeBounds.width - (paddingLeft + paddingRight)) - child.component.width.calculatedSize();
+            int childLeft =
+                (relativeBounds.width - (paddingLeft + paddingRight)) -
+                child.component.width.calculatedSize();
             if (child.component.hAlign == Alignment.MIN) childLeft = 0;
             else if (child.component.hAlign == Alignment.CENTER) childLeft /= 2;
 
-            int childTop = (relativeBounds.height - (paddingTop + paddingBottom)) - child.component.height.calculatedSize();
+            int childTop =
+                (relativeBounds.height - (paddingTop + paddingBottom)) -
+                child.component.height.calculatedSize();
             if (child.component.vAlign == Alignment.MIN) childTop = 0;
             else if (child.component.vAlign == Alignment.CENTER) childTop /= 2;
 
-            child.component.setRelativeBounds(child.left + paddingLeft + childLeft, child.top + paddingTop + childTop);
+            child.component.setRelativeBounds(
+                child.left + paddingLeft + childLeft,
+                child.top + paddingTop + childTop
+            );
         }
     }
 
@@ -237,41 +278,55 @@ public class Container extends LayoutComponent<Container.ContainerRenderer, Cont
     public void updateScreenBounds(Panel parentpanel, int worldX, int worldY) {
         super.updateScreenBounds(parentpanel, worldX, worldY);
         for (Positional p : children) {
-            p.component.updateScreenBounds(parentpanel, p.left + screenBounds.left, p.top + screenBounds.top);
+            p.component.updateScreenBounds(
+                parentpanel,
+                p.left + screenBounds.left,
+                p.top + screenBounds.top
+            );
         }
     }
 
     @Override
     public void mouseMoved(double d, double e) {
-        if (visible)
-            RelativeContainerEventHandler.super.mouseMoved(d, e);
+        if (visible) RelativeContainerEventHandler.super.mouseMoved(d, e);
     }
 
-    @Override
-    public boolean mouseClicked(double d, double e, int i) {
-        if (visible)
-            return RelativeContainerEventHandler.super.mouseClicked(d, e, i);
+    public boolean mouseClicked(MouseButtonEvent event, boolean bl) {
+        if (visible) return RelativeContainerEventHandler.super.mouseClicked(
+            event,
+            bl
+        );
         return false;
     }
 
-    @Override
-    public boolean mouseReleased(double d, double e, int i) {
-        if (visible)
-            return RelativeContainerEventHandler.super.mouseReleased(d, e, i);
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (visible) return RelativeContainerEventHandler.super.mouseReleased(
+            event
+        );
         return false;
     }
 
     @Override
     public boolean mouseScrolled(double d, double e, double f, double g) {
-        if (visible)
-            return RelativeContainerEventHandler.super.mouseScrolled(d, e, f, g);
+        if (visible) return RelativeContainerEventHandler.super.mouseScrolled(
+            d,
+            e,
+            f,
+            g
+        );
         return false;
     }
 
-    @Override
-    public boolean mouseDragged(double d, double e, int i, double f, double g) {
-        if (visible)
-            return RelativeContainerEventHandler.super.mouseDragged(d, e, i, f, g);
+    public boolean mouseDragged(
+        MouseButtonEvent event,
+        double deltaX,
+        double deltaY
+    ) {
+        if (visible) return RelativeContainerEventHandler.super.mouseDragged(
+            event,
+            deltaX,
+            deltaY
+        );
         return false;
     }
 
@@ -292,7 +347,11 @@ public class Container extends LayoutComponent<Container.ContainerRenderer, Cont
         return create(Value.fit(), Value.fit(), content);
     }
 
-    public static Container create(Value width, Value height, LayoutComponent<?, ?> content) {
+    public static Container create(
+        Value width,
+        Value height,
+        LayoutComponent<?, ?> content
+    ) {
         Container c = new Container(width, height);
         c.addChild(content);
         return c;

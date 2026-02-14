@@ -3,21 +3,26 @@ package de.ambertation.wunderlib.ui.layout.components;
 import de.ambertation.wunderlib.ui.layout.components.input.RelativeContainerEventHandler;
 import de.ambertation.wunderlib.ui.layout.values.Rectangle;
 import de.ambertation.wunderlib.ui.vanilla.LayoutScreen;
-
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-
-import java.util.List;
+import net.minecraft.client.input.MouseButtonEvent;
 import org.jetbrains.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-public class Panel implements ComponentWithBounds, RelativeContainerEventHandler, NarratableEntry, Renderable {
+public class Panel
+    implements
+        ComponentWithBounds,
+        RelativeContainerEventHandler,
+        NarratableEntry,
+        Renderable
+{
+
     protected LayoutComponent<?, ?> child;
     List<? extends GuiEventListener> listeners = List.of();
     public final Rectangle bounds;
@@ -34,7 +39,13 @@ public class Panel implements ComponentWithBounds, RelativeContainerEventHandler
         this(parentScreen, 0, 0, width, height);
     }
 
-    public Panel(LayoutScreen parentScreen, int left, int top, int width, int height) {
+    public Panel(
+        LayoutScreen parentScreen,
+        int left,
+        int top,
+        int width,
+        int height
+    ) {
         this(parentScreen, new Rectangle(left, top, width, height));
     }
 
@@ -110,12 +121,17 @@ public class Panel implements ComponentWithBounds, RelativeContainerEventHandler
     }
 
     @Override
-    public void updateNarration(NarrationElementOutput narrationElementOutput) {
-
-    }
+    public void updateNarration(
+        NarrationElementOutput narrationElementOutput
+    ) {}
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float deltaTicks) {
+    public void render(
+        GuiGraphics guiGraphics,
+        int mouseX,
+        int mouseY,
+        float deltaTicks
+    ) {
         if (child != null) {
             guiGraphics.pose().pushMatrix();
 
@@ -130,12 +146,12 @@ public class Panel implements ComponentWithBounds, RelativeContainerEventHandler
             }
 
             child.render(
-                    guiGraphics,
-                    inputEnabled ? mouseX - bounds.left : -1000,
-                    mouseY - bounds.top,
-                    deltaTicks,
-                    bounds,
-                    bounds
+                guiGraphics,
+                inputEnabled ? mouseX - bounds.left : -1000,
+                mouseY - bounds.top,
+                deltaTicks,
+                bounds,
+                bounds
             );
 
             guiGraphics.pose().popMatrix();
@@ -147,45 +163,54 @@ public class Panel implements ComponentWithBounds, RelativeContainerEventHandler
         return this;
     }
 
-    @Override
-    public boolean mouseClicked(double d, double e, int i) {
-        if (inputEnabled)
-            return RelativeContainerEventHandler.super.mouseClicked(d, e, i);
+    public boolean mouseClicked(MouseButtonEvent event, boolean bl) {
+        if (
+            inputEnabled
+        ) return RelativeContainerEventHandler.super.mouseClicked(event, bl);
 
         return false;
     }
 
-    @Override
-    public boolean mouseDragged(double d, double e, int i, double f, double g) {
-        if (inputEnabled)
-            return RelativeContainerEventHandler.super.mouseDragged(d, e, i, f, g);
+    public boolean mouseDragged(
+        MouseButtonEvent event,
+        double deltaX,
+        double deltaY
+    ) {
+        if (
+            inputEnabled
+        ) return RelativeContainerEventHandler.super.mouseDragged(
+            event,
+            deltaX,
+            deltaY
+        );
         return false;
     }
 
-    @Override
-    public boolean mouseReleased(double d, double e, int i) {
-        if (inputEnabled)
-            return RelativeContainerEventHandler.super.mouseReleased(d, e, i);
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (
+            inputEnabled
+        ) return RelativeContainerEventHandler.super.mouseReleased(event);
         return false;
     }
 
     @Override
     public boolean mouseScrolled(double d, double e, double f, double g) {
-        if (inputEnabled)
-            return RelativeContainerEventHandler.super.mouseScrolled(d, e, f, g);
+        if (
+            inputEnabled
+        ) return RelativeContainerEventHandler.super.mouseScrolled(d, e, f, g);
         return false;
     }
 
     @Override
     public void mouseMoved(double d, double e) {
-        if (inputEnabled)
-            RelativeContainerEventHandler.super.mouseMoved(d, e);
+        if (inputEnabled) RelativeContainerEventHandler.super.mouseMoved(d, e);
     }
 
     @Override
     public boolean isMouseOver(double x, double y) {
-        if (inputEnabled)
-            return RelativeContainerEventHandler.super.isMouseOver(x, y);
+        if (
+            inputEnabled
+        ) return RelativeContainerEventHandler.super.isMouseOver(x, y);
 
         return false;
     }

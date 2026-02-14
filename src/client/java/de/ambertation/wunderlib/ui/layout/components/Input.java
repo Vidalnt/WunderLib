@@ -1,31 +1,29 @@
 package de.ambertation.wunderlib.ui.layout.components;
 
+import de.ambertation.wunderlib.ui.layout.components.render.EditBoxRenderer;
+import de.ambertation.wunderlib.ui.layout.values.Value;
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-
-import de.ambertation.wunderlib.ui.layout.components.render.EditBoxRenderer;
-import de.ambertation.wunderlib.ui.layout.values.Value;
-
-import java.util.function.BiFunction;
-import java.util.function.Consumer;
-import java.util.function.Predicate;
-
 @Environment(EnvType.CLIENT)
 public class Input extends AbstractVanillaComponent<EditBox, Input> {
+
     private Consumer<String> responder;
     private BiFunction<String, Integer, FormattedCharSequence> formatter;
     private Predicate<String> filter;
     private String initialValue = "";
 
     public Input(
-            Value width,
-            Value height,
-            Component component,
-            String initialValue
+        Value width,
+        Value height,
+        Component component,
+        String initialValue
     ) {
         super(width, height, new EditBoxRenderer(), component);
         this.initialValue = initialValue;
@@ -33,15 +31,19 @@ public class Input extends AbstractVanillaComponent<EditBox, Input> {
 
     @Override
     protected EditBox createVanillaComponent() {
-        EditBox eb = new EditBox(renderer.getFont(),
-                0, 0,
-                relativeBounds.width, relativeBounds.height,
-                null,
-                component
+        EditBox eb = new EditBox(
+            renderer.getFont(),
+            0,
+            0,
+            relativeBounds.width,
+            relativeBounds.height,
+            null,
+            component
         );
         if (responder != null) eb.setResponder(responder);
         if (filter != null) eb.setFilter(filter);
-        if (formatter != null) eb.setFormatter(formatter);
+        // setFormatter method no longer exists in EditBox - removed
+        // if (formatter != null) eb.setFormatter(formatter);
         eb.setValue(initialValue);
         eb.setBordered(true);
         eb.setEditable(true);
@@ -55,9 +57,12 @@ public class Input extends AbstractVanillaComponent<EditBox, Input> {
         return this;
     }
 
-    public Input setFormatter(BiFunction<String, Integer, FormattedCharSequence> formatter) {
+    public Input setFormatter(
+        BiFunction<String, Integer, FormattedCharSequence> formatter
+    ) {
         this.formatter = formatter;
-        if (vanillaComponent != null) vanillaComponent.setFormatter(formatter);
+        // setFormatter method no longer exists in EditBox - removed
+        // if (vanillaComponent != null) vanillaComponent.setFormatter(formatter);
         return this;
     }
 
@@ -90,14 +95,7 @@ public class Input extends AbstractVanillaComponent<EditBox, Input> {
     }
 
     @Override
-    public boolean mouseClicked(double x, double y, int button) {
-        return super.mouseClicked(x, y, button);
-    }
-
-    @Override
     public boolean isFocused() {
         return super.isFocused();
     }
-
-
 }

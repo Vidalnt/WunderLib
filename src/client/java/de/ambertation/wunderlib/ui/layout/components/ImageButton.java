@@ -6,6 +6,7 @@ import de.ambertation.wunderlib.ui.layout.values.Value;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -89,13 +90,12 @@ public class ImageButton extends Image {
         return (ImageButton) super.setUvRect(left, top, width, height);
     }
 
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int i) {
-        if (getRelativeBounds().contains(mouseX, mouseY)) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean bl) {
+        if (getRelativeBounds().contains(event.x(), event.y())) {
             onPress.onPress(this);
             return true;
         }
-        return super.mouseClicked(mouseX, mouseY, i);
+        return false;
     }
 
     @Override

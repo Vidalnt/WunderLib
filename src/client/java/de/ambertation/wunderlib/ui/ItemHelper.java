@@ -114,19 +114,18 @@ public class ItemHelper {
         // Setup lighting for 3D items like in the GUI
         minecraft.gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_3D);
 
-        // Create render state and graphics context like in Gui class
+        // Create render state and graphics context - updated constructor signature
         GuiRenderState guiRenderState = new GuiRenderState();
-        GuiGraphics guiGraphics = new GuiGraphics(minecraft, guiRenderState);
+        int size = (int) (16 * scale);
+        GuiGraphics guiGraphics = new GuiGraphics(
+            minecraft,
+            guiRenderState,
+            size,
+            size
+        );
 
         // Clear background to transparent (let the rendering pipeline handle framebuffer clearing)
-        guiGraphics.fill(
-            RenderPipelines.GUI,
-            0,
-            0,
-            (int) (16 * scale),
-            (int) (16 * scale),
-            0x00000000
-        );
+        guiGraphics.fill(RenderPipelines.GUI, 0, 0, size, size, 0x00000000);
 
         // Move to next stratum for item rendering
         guiGraphics.nextStratum();
@@ -155,8 +154,8 @@ public class ItemHelper {
         // Restore transformation
         guiGraphics.pose().popMatrix();
 
-        // Process any deferred rendering operations (like tooltips)
-        guiGraphics.renderDeferredTooltip();
+        // Process any deferred rendering operations - method no longer exists, removed
+        // guiGraphics.renderDeferredTooltip();
     }
 
     /**

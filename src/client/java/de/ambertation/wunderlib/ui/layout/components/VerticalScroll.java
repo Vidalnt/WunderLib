@@ -6,19 +6,21 @@ import de.ambertation.wunderlib.ui.layout.values.Alignment;
 import de.ambertation.wunderlib.ui.layout.values.Rectangle;
 import de.ambertation.wunderlib.ui.layout.values.Value;
 import de.ambertation.wunderlib.ui.vanilla.VanillaScrollerRenderer;
-
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
-
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-
-import java.util.List;
+import net.minecraft.client.input.MouseButtonEvent;
 import org.jetbrains.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-public class VerticalScroll<RS extends ScrollerRenderer> extends LayoutComponent<NullRenderer, VerticalScroll<RS>> implements ContainerEventHandler {
+public class VerticalScroll<RS extends ScrollerRenderer>
+    extends LayoutComponent<NullRenderer, VerticalScroll<RS>>
+    implements ContainerEventHandler
+{
+
     protected LayoutComponent<?, ?> child;
     protected final RS scrollerRenderer;
 
@@ -38,19 +40,21 @@ public class VerticalScroll<RS extends ScrollerRenderer> extends LayoutComponent
         this.scrollerPadding = scrollerRenderer.scrollerPadding();
     }
 
-    public static VerticalScroll<VanillaScrollerRenderer> create(LayoutComponent<?, ?> c) {
+    public static VerticalScroll<VanillaScrollerRenderer> create(
+        LayoutComponent<?, ?> c
+    ) {
         return create(Value.relative(1), Value.relative(1), c);
     }
 
     public static VerticalScroll<VanillaScrollerRenderer> create(
-            Value width,
-            Value height,
-            LayoutComponent<?, ?> c
+        Value width,
+        Value height,
+        LayoutComponent<?, ?> c
     ) {
         VerticalScroll<VanillaScrollerRenderer> res = new VerticalScroll<>(
-                width,
-                height,
-                VanillaScrollerRenderer.DEFAULT
+            width,
+            height,
+            VanillaScrollerRenderer.DEFAULT
         );
         res.setChild(c);
         return res;
@@ -100,9 +104,7 @@ public class VerticalScroll<RS extends ScrollerRenderer> extends LayoutComponent
 
     @Override
     public int getContentWidth() {
-        return scrollerWidth() + (child != null
-                ? child.getContentWidth()
-                : 0);
+        return scrollerWidth() + (child != null ? child.getContentWidth() : 0);
     }
 
     @Override
@@ -116,13 +118,16 @@ public class VerticalScroll<RS extends ScrollerRenderer> extends LayoutComponent
 
         if (child != null) {
             int width = relativeBounds.width;
-            boolean willNeedScrollBar = keepSpaceForScrollbar || child.height.calculatedSize() > relativeBounds.height;
+            boolean willNeedScrollBar =
+                keepSpaceForScrollbar ||
+                child.height.calculatedSize() > relativeBounds.height;
             if (willNeedScrollBar) width -= scrollerWidth();
             int childLeft = width - child.width.calculatedSize();
             if (child.hAlign == Alignment.MIN) childLeft = 0;
             else if (child.hAlign == Alignment.CENTER) childLeft /= 2;
 
-            int childTop = relativeBounds.height - child.height.calculatedSize();
+            int childTop =
+                relativeBounds.height - child.height.calculatedSize();
             if (child.vAlign == Alignment.MIN) childTop = 0;
             else if (child.vAlign == Alignment.CENTER) childTop /= 2;
 
@@ -136,43 +141,71 @@ public class VerticalScroll<RS extends ScrollerRenderer> extends LayoutComponent
     public void updateScreenBounds(Panel parentpanel, int worldX, int worldY) {
         super.updateScreenBounds(parentpanel, worldX, worldY);
         if (child != null) {
-            child.updateScreenBounds(parentpanel, screenBounds.left, screenBounds.top);
+            child.updateScreenBounds(
+                parentpanel,
+                screenBounds.left,
+                screenBounds.top
+            );
         }
     }
 
     @Override
     protected void renderInBounds(
-            GuiGraphics guiGraphics,
-            int mouseX,
-            int mouseY,
-            float deltaTicks,
-            Rectangle renderBounds,
-            Rectangle clipRect
+        GuiGraphics guiGraphics,
+        int mouseX,
+        int mouseY,
+        float deltaTicks,
+        Rectangle renderBounds,
+        Rectangle clipRect
     ) {
-        super.renderInBounds(guiGraphics, mouseX, mouseY, deltaTicks, renderBounds, clipRect);
+        super.renderInBounds(
+            guiGraphics,
+            mouseX,
+            mouseY,
+            deltaTicks,
+            renderBounds,
+            clipRect
+        );
 
         if (showScrollBar()) {
             if (child != null) {
-                // The new Matrix System has a max stack depth of 15,
-                // We need to use it sparingly!
-                //guiGraphics.pose().pushMatrix();
                 guiGraphics.pose().translate(0, scrollerOffset());
 
                 setClippingRect(guiGraphics, clipRect);
                 child.render(
-                        guiGraphics, mouseX, mouseY - scrollerOffset(), deltaTicks,
-                        renderBounds.movedBy(0, scrollerOffset(), scrollerWidth(), 0),
-                        clipRect
+                    guiGraphics,
+                    mouseX,
+                    mouseY - scrollerOffset(),
+                    deltaTicks,
+                    renderBounds.movedBy(
+                        0,
+                        scrollerOffset(),
+                        scrollerWidth(),
+                        0
+                    ),
+                    clipRect
                 );
                 setClippingRect(guiGraphics, null);
 
                 guiGraphics.pose().translate(0, -scrollerOffset());
-                //guiGraphics.pose().popMatrix();
             }
-            scrollerRenderer.renderScrollBar(guiGraphics, renderBounds, saveScrollerY(), scrollerHeight, getZIndex());
+            scrollerRenderer.renderScrollBar(
+                guiGraphics,
+                renderBounds,
+                saveScrollerY(),
+                scrollerHeight,
+                getZIndex()
+            );
         } else {
             if (child != null) {
-                child.render(guiGraphics, mouseX, mouseY, deltaTicks, renderBounds, clipRect);
+                child.render(
+                    guiGraphics,
+                    mouseX,
+                    mouseY,
+                    deltaTicks,
+                    renderBounds,
+                    clipRect
+                );
             }
         }
     }
@@ -186,7 +219,10 @@ public class VerticalScroll<RS extends ScrollerRenderer> extends LayoutComponent
         final int content = child.relativeBounds.height;
 
         this.dist = content - view;
-        this.scrollerHeight = Math.max(scrollerRenderer.scrollerHeight(), (view * view) / content);
+        this.scrollerHeight = Math.max(
+            scrollerRenderer.scrollerHeight(),
+            (view * view) / content
+        );
         this.travel = view - this.scrollerHeight;
         this.topOffset = 0;
         this.scrollerY = 0;
@@ -201,13 +237,19 @@ public class VerticalScroll<RS extends ScrollerRenderer> extends LayoutComponent
     }
 
     public boolean showScrollBar() {
-        return child != null && child.relativeBounds.height > relativeBounds.height;
+        return (
+            child != null && child.relativeBounds.height > relativeBounds.height
+        );
     }
 
     @Override
     public void mouseMoved(double x, double y) {
-        if (child != null && relativeBounds.contains(x, y))
-            ContainerEventHandler.super.mouseMoved(x - relativeBounds.left, y - relativeBounds.top - scrollerOffset());
+        if (
+            child != null && relativeBounds.contains(x, y)
+        ) ContainerEventHandler.super.mouseMoved(
+            x - relativeBounds.left,
+            y - relativeBounds.top - scrollerOffset()
+        );
     }
 
     @Override
@@ -215,66 +257,83 @@ public class VerticalScroll<RS extends ScrollerRenderer> extends LayoutComponent
         return children;
     }
 
-    @Override
-    public boolean mouseClicked(double x, double y, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean bl) {
         Rectangle scroller = scrollerRenderer.getScrollerBounds(relativeBounds);
-        Rectangle picker = scrollerRenderer.getPickerBounds(scroller, saveScrollerY(), scrollerHeight);
-        if (picker.contains((int) x, (int) y)) {
+        Rectangle picker = scrollerRenderer.getPickerBounds(
+            scroller,
+            saveScrollerY(),
+            scrollerHeight
+        );
+        if (picker.contains((int) event.x(), (int) event.y())) {
             mouseDown = true;
-            mouseDownY = (int) y;
+            mouseDownY = (int) event.y();
             scrollerDownY = saveScrollerY();
             return true;
         }
 
-        if (child != null && relativeBounds.contains(x, y))
-            return ContainerEventHandler.super.mouseClicked(
-                    x - relativeBounds.left,
-                    y - relativeBounds.top - scrollerOffset(),
-                    button
+        if (child != null && relativeBounds.contains(event.x(), event.y())) {
+            MouseButtonEvent offsetEvent = new MouseButtonEvent(
+                event.x() - relativeBounds.left,
+                event.y() - relativeBounds.top - scrollerOffset(),
+                event.buttonInfo()
             );
+            return ContainerEventHandler.super.mouseClicked(offsetEvent, bl);
+        }
         return false;
     }
 
-    @Override
-    public boolean mouseReleased(double x, double y, int button) {
+    public boolean mouseReleased(MouseButtonEvent event) {
         mouseDown = false;
-        if (child != null && relativeBounds.contains(x, y))
-            return ContainerEventHandler.super.mouseReleased(
-                    x - relativeBounds.left,
-                    y - relativeBounds.top - scrollerOffset(),
-                    button
+        if (child != null && relativeBounds.contains(event.x(), event.y())) {
+            MouseButtonEvent offsetEvent = new MouseButtonEvent(
+                event.x() - relativeBounds.left,
+                event.y() - relativeBounds.top - scrollerOffset(),
+                event.buttonInfo()
             );
+            return ContainerEventHandler.super.mouseReleased(offsetEvent);
+        }
         return false;
     }
 
-    @Override
-    public boolean mouseDragged(double x, double y, int button, double x2, double y2) {
+    public boolean mouseDragged(
+        MouseButtonEvent event,
+        double deltaX,
+        double deltaY
+    ) {
         if (mouseDown) {
-            int delta = (int) y - mouseDownY;
+            int delta = (int) event.y() - mouseDownY;
             scrollerY = scrollerDownY + delta;
             return true;
         }
-        if (child != null && relativeBounds.contains(x, y))
-            return ContainerEventHandler.super.mouseDragged(
-                    x - relativeBounds.left,
-                    y - relativeBounds.top - scrollerOffset(),
-                    button,
-                    x2,
-                    y2
+        if (child != null && relativeBounds.contains(event.x(), event.y())) {
+            MouseButtonEvent offsetEvent = new MouseButtonEvent(
+                event.x() - relativeBounds.left,
+                event.y() - relativeBounds.top - scrollerOffset(),
+                event.buttonInfo()
             );
+            return ContainerEventHandler.super.mouseDragged(
+                offsetEvent,
+                deltaX,
+                deltaY
+            );
+        }
         return false;
     }
 
-
     @Override
-    public boolean mouseScrolled(double x, double y, double deltaX, double deltaY) {
+    public boolean mouseScrolled(
+        double x,
+        double y,
+        double deltaX,
+        double deltaY
+    ) {
         boolean didCapture = false;
         if (child != null && relativeBounds.contains(x, y)) {
             didCapture = ContainerEventHandler.super.mouseScrolled(
-                    x - relativeBounds.left,
-                    y - relativeBounds.top - scrollerOffset(),
-                    deltaX,
-                    deltaY
+                x - relativeBounds.left,
+                y - relativeBounds.top - scrollerOffset(),
+                deltaX,
+                deltaY
             );
         }
         if (!didCapture) {
@@ -312,8 +371,12 @@ public class VerticalScroll<RS extends ScrollerRenderer> extends LayoutComponent
     @Override
     public boolean isMouseOver(double x, double y) {
         if (child != null) {
-            if (child.isMouseOver(x - relativeBounds.left, y - relativeBounds.top - scrollerOffset()))
-                return true;
+            if (
+                child.isMouseOver(
+                    x - relativeBounds.left,
+                    y - relativeBounds.top - scrollerOffset()
+                )
+            ) return true;
         }
         return relativeBounds.contains(x, y);
     }

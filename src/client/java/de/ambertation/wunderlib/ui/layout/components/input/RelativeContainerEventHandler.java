@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.input.MouseButtonEvent;
 
 @Environment(EnvType.CLIENT)
 public interface RelativeContainerEventHandler extends ContainerEventHandler {
@@ -16,41 +17,44 @@ public interface RelativeContainerEventHandler extends ContainerEventHandler {
         return ContainerEventHandler.super.getChildAt(d, e);
     }
 
-    default boolean mouseClicked(double d, double e, int i) {
+    default boolean mouseClicked(MouseButtonEvent event, boolean bl) {
         if (getFocused() != null) {
-            //getFocused().mouseClicked(d, e, i);
+            //getFocused().mouseClicked(event, bl);
         }
         Rectangle r = getInputBounds();
-        return ContainerEventHandler.super.mouseClicked(
-            d - r.left,
-            e - r.top,
-            i
+        MouseButtonEvent offsetEvent = new MouseButtonEvent(
+            event.x() - r.left,
+            event.y() - r.top,
+            event.buttonInfo()
         );
+        return ContainerEventHandler.super.mouseClicked(offsetEvent, bl);
     }
 
-    default boolean mouseReleased(double d, double e, int i) {
+    default boolean mouseReleased(MouseButtonEvent event) {
         Rectangle r = getInputBounds();
-        return ContainerEventHandler.super.mouseReleased(
-            d - r.left,
-            e - r.top,
-            i
+        MouseButtonEvent offsetEvent = new MouseButtonEvent(
+            event.x() - r.left,
+            event.y() - r.top,
+            event.buttonInfo()
         );
+        return ContainerEventHandler.super.mouseReleased(offsetEvent);
     }
 
     default boolean mouseDragged(
-        double d,
-        double e,
-        int i,
-        double f,
-        double g
+        MouseButtonEvent event,
+        double deltaX,
+        double deltaY
     ) {
         Rectangle r = getInputBounds();
+        MouseButtonEvent offsetEvent = new MouseButtonEvent(
+            event.x() - r.left,
+            event.y() - r.top,
+            event.buttonInfo()
+        );
         return ContainerEventHandler.super.mouseDragged(
-            d - r.left,
-            e - r.top,
-            i,
-            f - r.left,
-            g - r.top
+            offsetEvent,
+            deltaX,
+            deltaY
         );
     }
 

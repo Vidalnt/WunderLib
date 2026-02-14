@@ -1,20 +1,26 @@
 package de.ambertation.wunderlib.ui.layout.components;
 
 import de.ambertation.wunderlib.ui.layout.values.Value;
-
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 
-public abstract class AbstractVanillaComponent<C extends AbstractWidget, V extends AbstractVanillaComponent<C, V>> extends LayoutComponent<AbstractVanillaComponentRenderer<C, V>, V> {
+public abstract class AbstractVanillaComponent<
+    C extends AbstractWidget,
+    V extends AbstractVanillaComponent<C, V>
+> extends LayoutComponent<AbstractVanillaComponentRenderer<C, V>, V> {
+
     protected C vanillaComponent;
     protected final net.minecraft.network.chat.Component component;
     protected float alpha = 1.0f;
     protected boolean enabled = true;
 
     public AbstractVanillaComponent(
-            Value width,
-            Value height,
-            AbstractVanillaComponentRenderer<C, V> renderer,
-            net.minecraft.network.chat.Component component
+        Value width,
+        Value height,
+        AbstractVanillaComponentRenderer<C, V> renderer,
+        net.minecraft.network.chat.Component component
     ) {
         super(width, height, renderer);
         this.component = component;
@@ -66,65 +72,85 @@ public abstract class AbstractVanillaComponent<C extends AbstractWidget, V exten
 
     @Override
     public void mouseMoved(double x, double y) {
-        if (vanillaComponent != null && enabled)
-            vanillaComponent.mouseMoved(x - relativeBounds.left, y - relativeBounds.top);
+        if (vanillaComponent != null && enabled) vanillaComponent.mouseMoved(
+            x - relativeBounds.left,
+            y - relativeBounds.top
+        );
     }
 
-    @Override
-    public boolean mouseClicked(double x, double y, int button) {
-        if (vanillaComponent != null && enabled)
-            return vanillaComponent.mouseClicked(x - relativeBounds.left, y - relativeBounds.top, button);
-        return false;
-    }
-
-    @Override
-    public boolean mouseReleased(double x, double y, int button) {
-        if (vanillaComponent != null && enabled)
-            return vanillaComponent.mouseReleased(x - relativeBounds.left, y - relativeBounds.top, button);
-        return false;
-    }
-
-    @Override
-    public boolean mouseDragged(double x, double y, int button, double x2, double y2) {
-        if (vanillaComponent != null && enabled)
-            return vanillaComponent.mouseDragged(
-                    x - relativeBounds.left,
-                    y - relativeBounds.top,
-                    button,
-                    x2 - relativeBounds.left,
-                    y2 - relativeBounds.top
+    public boolean mouseClicked(MouseButtonEvent event, boolean bl) {
+        if (vanillaComponent != null && enabled) {
+            MouseButtonEvent offsetEvent = new MouseButtonEvent(
+                event.x() - relativeBounds.left,
+                event.y() - relativeBounds.top,
+                event.buttonInfo()
             );
+            return vanillaComponent.mouseClicked(offsetEvent, bl);
+        }
+        return false;
+    }
+
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (vanillaComponent != null && enabled) {
+            MouseButtonEvent offsetEvent = new MouseButtonEvent(
+                event.x() - relativeBounds.left,
+                event.y() - relativeBounds.top,
+                event.buttonInfo()
+            );
+            return vanillaComponent.mouseReleased(offsetEvent);
+        }
+        return false;
+    }
+
+    public boolean mouseDragged(
+        MouseButtonEvent event,
+        double deltaX,
+        double deltaY
+    ) {
+        if (vanillaComponent != null && enabled) {
+            MouseButtonEvent offsetEvent = new MouseButtonEvent(
+                event.x() - relativeBounds.left,
+                event.y() - relativeBounds.top,
+                event.buttonInfo()
+            );
+            return vanillaComponent.mouseDragged(offsetEvent, deltaX, deltaY);
+        }
         return false;
     }
 
     @Override
     public boolean mouseScrolled(double x, double y, double f, double g) {
-        if (vanillaComponent != null && enabled)
-            return vanillaComponent.mouseScrolled(x - relativeBounds.left, y - relativeBounds.top, f, g);
+        if (
+            vanillaComponent != null && enabled
+        ) return vanillaComponent.mouseScrolled(
+            x - relativeBounds.left,
+            y - relativeBounds.top,
+            f,
+            g
+        );
         return false;
     }
 
-    @Override
-    public boolean keyPressed(int i, int j, int k) {
-        if (vanillaComponent != null && enabled)
-            return vanillaComponent.keyPressed(i, j, k);
+    public boolean keyPressed(KeyEvent event) {
+        if (
+            vanillaComponent != null && enabled
+        ) return vanillaComponent.keyPressed(event);
         return false;
     }
 
-    @Override
-    public boolean keyReleased(int i, int j, int k) {
-        if (vanillaComponent != null && enabled)
-            return vanillaComponent.keyReleased(i, j, k);
+    public boolean keyReleased(KeyEvent event) {
+        if (
+            vanillaComponent != null && enabled
+        ) return vanillaComponent.keyReleased(event);
         return false;
     }
 
-    @Override
-    public boolean charTyped(char c, int i) {
-        if (vanillaComponent != null && enabled)
-            return vanillaComponent.charTyped(c, i);
+    public boolean charTyped(CharacterEvent event) {
+        if (
+            vanillaComponent != null && enabled
+        ) return vanillaComponent.charTyped(event);
         return false;
     }
-
 
     @Override
     public boolean isFocused() {
@@ -139,9 +165,12 @@ public abstract class AbstractVanillaComponent<C extends AbstractWidget, V exten
 
     @Override
     public boolean isMouseOver(double x, double y) {
-        if (vanillaComponent != null && enabled)
-            return vanillaComponent.isMouseOver(x - relativeBounds.left, y - relativeBounds.top);
+        if (
+            vanillaComponent != null && enabled
+        ) return vanillaComponent.isMouseOver(
+            x - relativeBounds.left,
+            y - relativeBounds.top
+        );
         return false;
     }
-
 }
